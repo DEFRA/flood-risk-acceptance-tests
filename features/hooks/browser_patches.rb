@@ -17,3 +17,13 @@ Quke::DriverConfiguration.define_method(:firefox_profile) do
   profile["devtools.jsonview.enabled"] = false
   profile
 end
+
+module ChromeResetFix
+  def execute_cdp(cmd, **params)
+    return super unless cmd == "Storage.clearDataForOrigin" && params[:origin] == "*"
+
+    super("Network.clearBrowserCookies")
+  end
+end
+
+Capybara::Selenium::Driver::ChromeDriver.prepend(ChromeResetFix)
